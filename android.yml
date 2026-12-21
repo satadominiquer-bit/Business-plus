@@ -1,18 +1,28 @@
+name: Android CI
+
+on:
+push:
+pull_request:
+workflow_dispatch:
+
+jobs:
+build:
+runs-on: ubuntu-latest
+
 steps:
   - name: Checkout
     uses: actions/checkout@v4
 
-  - name: Set up JDK 17
+  - name: Set up Java
     uses: actions/setup-java@v4
     with:
-      java-version: '17'
       distribution: temurin
+      java-version: '17'
 
-  - name: Install Gradle 8.9
-    run: |
-      wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
-      unzip -q gradle-8.9-bin.zip -d "$RUNNER_TEMP"
-      echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+  - name: Install Gradle
+    uses: gradle/actions/setup-gradle@v4
+    with:
+      gradle-version: '8.7'
 
   - name: Build APK
     run: gradle :application:assembleDebug
@@ -22,3 +32,4 @@ steps:
     with:
       name: BUSINESS-PLUS-APK
       path: application/build/outputs/apk/debug/*.apk
+      if-no-files-found: error
